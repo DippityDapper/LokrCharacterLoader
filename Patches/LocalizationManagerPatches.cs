@@ -26,6 +26,13 @@ namespace LokrCharacterLoader.Patches
 	/// LanguageNames list). Contributions now go through CharacterAPI.ContributingLocalization
 	/// (returning parsed key/value pairs merged into the result) rather than raw-text
 	/// concatenation before parsing.
+	///
+	/// Extended for docs/roadmaps/not-started/custom-languages.md: every Load() call first syncs
+	/// LanguageRegistry's registered languages into this instance's own availableLanguages/
+	/// fileNamesMapping (LanguageRegistryPatches.SyncInto), then resolves languageCode against the
+	/// result -- a code that is neither vanilla nor currently registered (e.g. a saved selection
+	/// from a since-uninstalled language mod) falls back to English rather than throwing on the
+	/// fileNamesMapping indexer below.
 	/// </remarks>
 	[HarmonyPatch(typeof(LocalizationManager), "Load")]
 	internal static class LocalizationManagerPatches
@@ -38,6 +45,9 @@ namespace LokrCharacterLoader.Patches
 		private static bool Prefix(LocalizationManager __instance, LocalizationManager.LanguageCode languageCode)
 		{
 			Traverse traverse = Traverse.Create(__instance);
+
+			LanguageRegistryPatches.SyncInto(__instance);
+			languageCode = ResolveEffectiveLanguage(__instance, languageCode);
 
 			UserSettings.Language = languageCode;
 			__instance.currLanguageCode = languageCode;
@@ -118,6 +128,17 @@ namespace LokrCharacterLoader.Patches
 			return false;
 		}
 
+		/// <summary>Falls back to English for a LanguageCode that is neither one of the 16 vanilla values nor a currently-registered LanguageRegistry entry (SyncInto has already run by the time this is called, so any registered custom code is already present in fileNamesMapping).</summary>
+		private static LocalizationManager.LanguageCode ResolveEffectiveLanguage(LocalizationManager instance, LocalizationManager.LanguageCode requested)
+		{
+			if (instance.fileNamesMapping.ContainsKey(requested))
+			{
+				return requested;
+			}
+			LokrCharacterLoaderPlugin.Log.LogWarning("LocalizationManagerPatches: unknown language code " + (int)requested + " (mod removed?) -- falling back to English.");
+			return LocalizationManager.LanguageCode.EN;
+		}
+
 		/// <summary>Loads a KV localization resource and merges in every CharacterAPI.ContributingLocalization contributor's strings for the given language.</summary>
 		private static Dictionary<string, string> LoadKVTextWithMods(string path, LocalizationManager.LanguageCode currLang)
 		{
@@ -168,7 +189,7 @@ namespace LokrCharacterLoader.Patches
 			};
 		}
 
-		/// <summary>Maps a LanguageCode to the file-suffix convention Mods/*/Localization/*_&lt;suffix&gt;.txt uses.</summary>
+		/// <summary>Maps a LanguageCode to the file-suffix convention Mods/*/Localization/*_&lt;suffix&gt;.txt uses. Falls back to LanguageRegistry for a language registered via CharacterAPI.RegisterLanguage once the vanilla 16-case switch misses.</summary>
 		private static string LanguageMapping(LocalizationManager.LanguageCode currLang)
 		{
 			switch (currLang)
@@ -189,7 +210,7 @@ namespace LokrCharacterLoader.Patches
 				case LocalizationManager.LanguageCode.JA: return "ja";
 				case LocalizationManager.LanguageCode.NL: return "nl";
 				case LocalizationManager.LanguageCode.KO: return "ko";
-				default: return null;
+				default: return LanguageRegistry.TryGetSuffix(currLang, out string suffix) ? suffix : null;
 			}
 		}
 	}

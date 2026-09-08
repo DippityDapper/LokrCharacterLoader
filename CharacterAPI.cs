@@ -5,6 +5,7 @@ using Ironhide.ExoSkeleton;
 using Ironhide.Legends.Model.Game.Units;
 using Ironhide.Legends.Model.Game.Units.Abilities;
 using Ironhide.Localization;
+using LokrCharacterLoader.CustomRigs;
 using UnityEngine;
 
 namespace LokrCharacterLoader
@@ -293,6 +294,17 @@ namespace LokrCharacterLoader
 
 		/// <summary>Fired to collect localization strings for a language; return null/empty if you have nothing for it.</summary>
 		public static event Func<LocalizationManager.LanguageCode, IDictionary<string, string>> ContributingLocalization;
+
+		/// <summary>Registers a language beyond the base game's 16 built-in <see cref="LocalizationManager.LanguageCode"/> values (e.g. "UK" for Ukrainian) so it becomes selectable in Options and loadable via the usual <c>Mods/*/Localization/*_&lt;suffix&gt;.txt</c> / Lab <c>localizations/&lt;suffix&gt;.txt</c> conventions.</summary>
+		/// <remarks>A later call with the same <see cref="LanguageDefinition.Id"/> replaces the earlier registration (last-wins) but keeps the same assigned <see cref="LocalizationManager.LanguageCode"/>. See docs/roadmaps/not-started/custom-languages.md.</remarks>
+		public static void RegisterLanguage(LanguageDefinition definition) => LanguageRegistry.Register(definition);
+
+		/// <summary>Every currently registered non-vanilla language, in registration order.</summary>
+		public static IEnumerable<LanguageDefinition> GetRegisteredLanguages() => LanguageRegistry.All;
+
+		/// <summary>Resolves the localization file suffix for any <see cref="LocalizationManager.LanguageCode"/> -- one of the 16 vanilla suffixes, or a suffix registered via <see cref="RegisterLanguage"/>. False if the code is neither.</summary>
+		public static bool TryGetLanguageSuffix(LocalizationManager.LanguageCode language, out string suffix) =>
+			LocaleFileSuffixes.TryGetSuffix(language, out suffix);
 
 		/// <summary>Fired to resolve Lua script source by name; return null to fall through to the next contributor.</summary>
 		public static event Func<string, string> ResolvingScript;

@@ -98,12 +98,27 @@ namespace LokrCharacterLoader.Patches
 			return vanillaResult;
 		}
 
-		/// <summary>Loads a bundled default sprite from Mods/Resources/&lt;fileName&gt; if it exists.</summary>
+		/// <summary>This plugin's own Resources/ folder next to LokrCharacterLoader.dll (BepInEx/plugins/LokrCharacterLoader/Resources/).</summary>
+		private static string PluginResourcesFolder =>
+			Path.Combine(Path.GetDirectoryName(typeof(LokrCharacterLoaderPlugin).Assembly.Location) ?? string.Empty, "Resources");
+
+		/// <summary>
+		/// Loads a bundled default sprite, checking any mod's own Resources/&lt;fileName&gt; override
+		/// first (<see cref="ModAPI.Files"/>'s normal first-match-wins convention), then this
+		/// plugin's own shipped copy in <see cref="PluginResourcesFolder"/>.
+		/// </summary>
+		/// <remarks>
+		/// Previously read the shipped copy from Application.dataPath/Mods/Resources/, a folder
+		/// that lived outside any plugin's own package and had to be placed by hand. Moved into
+		/// LokrCharacterLoader/Resources/ so it deploys and ships with the plugin itself (see
+		/// Directory.Build.targets' DeployToBepInEx target and scripts/release-plugin.sh), same as
+		/// LokrLab's Placeholders/Sidecars folders already do.
+		/// </remarks>
 		private static bool TryLoadFallback(string fileName, out Sprite sprite)
 		{
 			string path;
 			if (ModAPI.Files.TryFindFile("Resources", fileName, out path)
-				|| File.Exists(path = Path.Combine(Application.dataPath, "Mods", "Resources", fileName)))
+				|| File.Exists(path = Path.Combine(PluginResourcesFolder, fileName)))
 			{
 				sprite = ModAPI.Assets.LoadSprite(path);
 				return sprite != null;

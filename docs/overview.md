@@ -32,7 +32,7 @@ the same hero/unit-definition data this system manages.
 ## Plugin metadata
 
 `LokrCharacterLoaderPlugin.cs`: `Guid = "com.lokrmodding.characterloader"`,
-`Name = "LoKR Character Loader"`, `Version = "1.1.17"`,
+`Name = "LoKR Character Loader"`, `Version = "1.1.18"`,
 `[BepInDependency(LokrModAPIPlugin.Guid)]`. `Awake()` calls
 `DefaultContentSources.RegisterAll()` **before** Harmony patches, so
 every default content source is wired up before any patched game method

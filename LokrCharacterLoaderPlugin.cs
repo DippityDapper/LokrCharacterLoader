@@ -18,7 +18,7 @@ namespace LokrCharacterLoader
 		/// <summary>This plugin's display name.</summary>
 		public const string Name = "LoKR Character Loader";
 		/// <summary>This plugin's version string.</summary>
-		public const string Version = "1.1.17";
+		public const string Version = "1.1.30";
 
 		/// <summary>This plugin's shared BepInEx log source, set once in Awake().</summary>
 		internal static ManualLogSource Log;

@@ -54,10 +54,10 @@ namespace LokrCharacterLoader.CustomRigs
 			}
 		}
 
-		/// <summary>Merges each ability folder's localization_&lt;suffix&gt;.txt into the requested language.</summary>
+		/// <summary>Merges each ability folder's <c>localizations/&lt;suffix&gt;.txt</c> (falling back to a leftover root <c>localization_&lt;suffix&gt;.txt</c>, see <see cref="CharacterLabContentLoader.ResolveLocalizationPath"/>) into the requested language.</summary>
 		private static IDictionary<string, string> OnContributingLocalization(LocalizationManager.LanguageCode language)
 		{
-			if (!LocaleFileSuffixes.Map.TryGetValue(language, out string suffix))
+			if (!LocaleFileSuffixes.TryGetSuffix(language, out string suffix))
 			{
 				return null;
 			}
@@ -66,8 +66,8 @@ namespace LokrCharacterLoader.CustomRigs
 			Regex linePattern = new Regex("^\\s*\"(.*)\"\\s*=\\s*\"(.*)\"\\s*$");
 			foreach (string abilityFolder in EnumerateAbilityFolders())
 			{
-				string path = Path.Combine(abilityFolder, "localization_" + suffix + ".txt");
-				if (!File.Exists(path))
+				string path = CharacterLabContentLoader.ResolveLocalizationPath(abilityFolder, suffix);
+				if (path == null)
 				{
 					continue;
 				}

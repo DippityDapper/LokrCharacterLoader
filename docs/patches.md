@@ -220,8 +220,10 @@ the out-of-band channel `ExoSkeletonDataPatches` reads. Skips
 `ReplacePart` when `FindPartIndex` misses `unitOnMap` or
 `Asst_Party_Base`. A missing `Asst_Party_Banner` logs and appends an
 empty vertex array so `partVertices` stays aligned with `unitsOnMap`.
-A second prefix on `SetFlagVisibility` skips that unit when the banner
-part is missing (vanilla would index `parts[-1]`).
+`heroIcon` writes through `FindObjectOfType<NewMapCamera>` when
+`Camera.main` is the Lab backdrop (Adventure Play embed). A second
+prefix on `SetFlagVisibility` skips that unit when the banner part is
+missing (vanilla would index `parts[-1]`).
 Tracked: [`find-part-index-unvalidated.md`](../../docs/issues/unresolved-tested/find-part-index-unvalidated.md).
 
 ## `PortraitPatches.cs`
@@ -250,8 +252,8 @@ Consolidates what were four separate patch sets onto
   `RectTransform`, adds a plain `Image`. A resolver just returns a
   `Sprite`; it doesn't need to know how that sprite ends up on screen.
   Does not reparent the transform (the old self-parent was a Unity no-op).
-  Tracked: [`portrait-patches-self-parent.md`](../../docs/issues/unresolved/portrait-patches-self-parent.md),
-  [`portrait-patches-hardcoded-hierarchy.md`](../../docs/issues/unresolved/portrait-patches-hardcoded-hierarchy.md),
+  Tracked: [`portrait-patches-self-parent.md`](../../docs/issues/resolved/portrait-patches-self-parent.md),
+  [`portrait-patches-hardcoded-hierarchy.md`](../../docs/issues/resolved/portrait-patches-hardcoded-hierarchy.md),
   [`portrait-patches-buff-store-index.md`](../../docs/issues/unresolved-tested/portrait-patches-buff-store-index.md).
 - `RegisterDefaults()`: one `PortraitResolver` covering all six slots via
   `Mods/*/Characters/<heroId>/portraits/` first, then

@@ -26,5 +26,11 @@ namespace LokrCharacterLoader.CustomRigs
 			{ LocalizationManager.LanguageCode.NL, "nl" },
 			{ LocalizationManager.LanguageCode.KO, "ko" },
 		};
+
+		/// <summary>Resolves a file suffix for any language: <see cref="Map"/> first, then <see cref="LanguageRegistry"/> for a language registered via <see cref="CharacterAPI.RegisterLanguage"/>. Every content loader in this folder should call this instead of <see cref="Map"/> directly, so a Lab-authored translation for a registered language (e.g. Ukrainian's <c>localizations/uk.txt</c>) actually loads.</summary>
+		internal static bool TryGetSuffix(LocalizationManager.LanguageCode language, out string suffix)
+		{
+			return Map.TryGetValue(language, out suffix) || LanguageRegistry.TryGetSuffix(language, out suffix);
+		}
 	}
 }

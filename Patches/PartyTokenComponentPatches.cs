@@ -46,7 +46,11 @@ namespace LokrCharacterLoader.Patches
 
 				if (__instance.unitsOnMap.Count > 0)
 				{
-					Camera.main.GetComponent<NewMapCamera>().heroIcon = __instance.unitsOnMap[0];
+					NewMapCamera mapCamera = ResolveMapCamera();
+					if (mapCamera != null)
+					{
+						mapCamera.heroIcon = __instance.unitsOnMap[0];
+					}
 				}
 
 				for (int i = 0; i < __instance.unitsOnMap.Count; i++)
@@ -88,6 +92,27 @@ namespace LokrCharacterLoader.Patches
 
 				return false;
 			}
+		}
+
+		/// <summary>Map camera for the party icon, even when <see cref="Camera.main"/> is the Lab backdrop.</summary>
+		/// <remarks>
+		/// Adventure Play embeds the map additively. <c>Camera.main</c> can still be the Lab
+		/// camera (no <see cref="NewMapCamera"/>); the unguarded vanilla write aborted
+		/// <c>NewMapManagerComponent.Start</c> and left <c>UIMapNavProxy.Update</c> NRE-ing.
+		/// </remarks>
+		private static NewMapCamera ResolveMapCamera()
+		{
+			Camera main = Camera.main;
+			if (main != null)
+			{
+				NewMapCamera onMain = main.GetComponent<NewMapCamera>();
+				if (onMain != null)
+				{
+					return onMain;
+				}
+			}
+
+			return Object.FindObjectOfType<NewMapCamera>();
 		}
 
 		/// <summary>Skips a party token whose exo has no Asst_Party_Banner instead of indexing parts[-1].</summary>

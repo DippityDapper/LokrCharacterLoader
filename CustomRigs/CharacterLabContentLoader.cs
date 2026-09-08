@@ -79,11 +79,20 @@ namespace LokrCharacterLoader.CustomRigs
 			}
 		}
 
-		/// <summary>Merges each Lab-authored character's localization_&lt;suffix&gt;.txt into the localization strings for the requested language, for every language the base game supports -- not just English.</summary>
-		/// <remarks>A character with no Lab-authored translation for a given language just has none yet (RLHeroesGenerator only ever writes English plus whatever locales that character's own CharacterProfile.Localizations tracks), same as any other mod-contributed content.</remarks>
+		/// <summary>Merges each Lab-authored character's <c>localizations/&lt;suffix&gt;.txt</c> into the localization strings for the requested language, for every language the base game supports -- not just English.</summary>
+		/// <remarks>
+		/// A character with no Lab-authored translation for a given language just has none yet
+		/// (RLHeroesGenerator only ever writes English plus whatever locales that character's own
+		/// CharacterProfile.Localizations tracks), same as any other mod-contributed content.
+		/// Falls back to a leftover pre-<c>localizations/</c>-folder root <c>localization_&lt;suffix&gt;.txt</c>
+		/// when the new-folder file does not exist, so a character folder that has not been
+		/// re-saved in the Lab since this convention landed still loads correctly -- see
+		/// <c>LokrLab.LabLocFiles</c>'s own remarks for why the actual file move happens on the next
+		/// Lab save instead of here.
+		/// </remarks>
 		private static IDictionary<string, string> OnContributingLocalization(LocalizationManager.LanguageCode language)
 		{
-			if (!LocaleFileSuffixes.Map.TryGetValue(language, out string suffix))
+			if (!LocaleFileSuffixes.TryGetSuffix(language, out string suffix))
 			{
 				return null;
 			}
@@ -92,8 +101,8 @@ namespace LokrCharacterLoader.CustomRigs
 			Regex linePattern = new Regex("^\\s*\"(.*)\"\\s*=\\s*\"(.*)\"\\s*$");
 			foreach (string characterFolder in EnumerateCharacterFolders())
 			{
-				string path = Path.Combine(characterFolder, "localization_" + suffix + ".txt");
-				if (!File.Exists(path))
+				string path = ResolveLocalizationPath(characterFolder, suffix);
+				if (path == null)
 				{
 					continue;
 				}
@@ -109,6 +118,19 @@ namespace LokrCharacterLoader.CustomRigs
 				}
 			}
 			return merged;
+		}
+
+		/// <summary>The project's own <c>localizations/&lt;suffix&gt;.txt</c> if present, else its legacy root <c>localization_&lt;suffix&gt;.txt</c>, else null.</summary>
+		internal static string ResolveLocalizationPath(string projectFolder, string suffix)
+		{
+			string path = Path.Combine(projectFolder, "localizations", suffix + ".txt");
+			if (File.Exists(path))
+			{
+				return path;
+			}
+
+			path = Path.Combine(projectFolder, "localization_" + suffix + ".txt");
+			return File.Exists(path) ? path : null;
 		}
 
 		/// <summary>Reads character.json's "tier" field via plain regex, defaulting to "Companion" if missing.</summary>

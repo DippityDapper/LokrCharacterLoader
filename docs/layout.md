@@ -14,8 +14,11 @@ LokrCharacterLoader/
 │   ├── CustomRigLoader.cs                 (see custom-rig-loader.md)
 │   ├── CharacterLabContentLoader.cs       (LokrCharacterLab/<Id>/; legacy Characters/)
 │   ├── AbilityLabContentLoader.cs         (Ability Lab-authored Abilities/* folders — moved here 2026-08-12)
+│   ├── EncounterLabContentLoader.cs       (Encounter Lab localizations/)
+│   ├── AdventureLabContentLoader.cs       (Adventure Lab localizations/ — atlas brief title/description)
+│   ├── AtlasLabContentLoader.cs           (Atlas Lab localizations/ — per-node brief title/description)
 │   ├── CustomFxLoader.cs                  (sprite FXMega / projectile folders + Character Lab clip-name scrape)
-│   └── LocaleFileSuffixes.cs              (LanguageCode -> localization_<suffix>.txt map, shared by the two loaders above)
+│   └── LocaleFileSuffixes.cs              (LanguageCode -> localization_<suffix>.txt map, shared by the Lab loaders above)
 └── Patches/                               (see patches.md for all of these)
     ├── AbilitiesDefinitionsPatches.cs
     ├── DialogViewManagerMapPatches.cs

@@ -94,6 +94,36 @@ public static event Func<string, string> ResolvingScript;
   localization); fired from `IronhideScriptLoaderPatches`
   (`IronhideScriptLoader.LoadScripts`).
 
+## Custom languages
+
+```csharp
+public static void RegisterLanguage(LanguageDefinition definition);
+public static IEnumerable<LanguageDefinition> GetRegisteredLanguages();
+public static bool TryGetLanguageSuffix(LocalizationManager.LanguageCode language, out string suffix);
+```
+
+Registers a language beyond the base game's 16 built-in
+`LocalizationManager.LanguageCode` values (e.g. `Id = "UK"` for Ukrainian)
+so it becomes selectable in Options and loadable via the usual
+`Mods/*/Localization/*_<suffix>.txt` / Lab `localizations/<suffix>.txt`
+conventions. Backed by `LanguageRegistry`, which assigns each registered
+`Id` a stable `LanguageCode` int outside the vanilla enum's range and keeps
+`LocalizationManagerPatches`/`LocaleFileSuffixes`/the Options
+picker/font-cache/`cultureInfoMapping` in sync via
+`Patches/LanguageRegistryPatches.cs`. A `Mods/*/Languages/*.json` file
+achieves the same registration without any C# — see
+`docs/mods-folder-structure.md`'s "Languages/ folder" section. Last-wins on
+a duplicate `Id`, matching every other content convention here.
+`TryGetLanguageSuffix` resolves any `LanguageCode` (vanilla or registered)
+to its file suffix — a thin public wrapper around the same
+`LocaleFileSuffixes.TryGetSuffix` the runtime content loaders use
+internally, exposed so another plugin (e.g. LokrLab's locale chips) can
+convert "what language is the game currently in" into "which suffix
+should a locale-aware field default to" without duplicating the mapping.
+See
+[`docs/roadmaps/started/custom-languages.md`](../../docs/roadmaps/started/custom-languages.md)
+for the full design (Ukrainian is the concrete test language).
+
 ## State-visual-effect hook
 
 ```csharp

@@ -64,6 +64,12 @@ Calls each patch class's own `RegisterDefaults()` in order:
 11. `AbilityLabContentLoader.RegisterDefaults()` (same `$alias` expand per ability folder)
 12. `CustomFxLoader.RegisterDefaults()`
 
+Lab loc loaders (`EncounterLabContentLoader`, `AdventureLabContentLoader`,
+`AtlasLabContentLoader`) also register here so each project type's own
+`localizations/<suffix>.txt` merges at runtime. Atlas registers after
+Adventure so a non-empty atlas-authored brief overrides the linked
+adventure's text.
+
 The two referenced by full name physically live in the game's own
 namespace — see [`conventions.md`](conventions.md) for why, and
 [`patches.md`](patches.md) for what each `RegisterDefaults()` actually

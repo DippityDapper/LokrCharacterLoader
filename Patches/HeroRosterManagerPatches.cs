@@ -56,6 +56,7 @@ namespace LokrCharacterLoader.Patches
 		private static TextAsset ApplyRosterContributions(TextAsset asset)
 		{
 			CharacterAPI.RosterBuilder builder = CharacterAPI.RaiseBuildingHeroRoster();
+			RecruitPoolRegistry.Clear();
 			if (builder.LegendFragments.Count == 0 && builder.CompanionFragments.Count == 0)
 			{
 				return asset;
@@ -75,6 +76,14 @@ namespace LokrCharacterLoader.Patches
 				text.Substring(companionsOpen, companionsClose - companionsOpen + 1),
 				builder.CompanionFragments);
 
+			RegisterRecruitConfigs(legendsArray);
+			RegisterRecruitConfigs(companionsArray);
+			if (RecruitPoolRegistry.RegisteredHeroIds.Count > 0)
+			{
+				Debug.Log("HeroRosterManagerPatches: RecruitPoolRegistry has " + RecruitPoolRegistry.RegisteredHeroIds.Count
+					+ " id(s) registered: " + string.Join(", ", RecruitPoolRegistry.RegisteredHeroIds));
+			}
+
 			text = string.Concat(
 				text.Substring(0, legendsOpen),
 				legendsArray,
@@ -82,6 +91,97 @@ namespace LokrCharacterLoader.Patches
 				companionsArray,
 				text.Substring(companionsClose + 1));
 			return new TextAsset(text);
+		}
+
+		/// <summary>Extracts each roster object's optional <c>"recruit"</c> block into <see cref="RecruitPoolRegistry"/>. adventure-creator.md Phase 6.</summary>
+		/// <remarks>
+		/// Reads the already-merged array text (not just the raw fragments) so a fragment that
+		/// replaces a vanilla entry in place is still picked up correctly -- though in practice only
+		/// mod-contributed fragments ever carry a <c>"recruit"</c> key, vanilla's own roster JSON
+		/// never does. <see cref="HeroRosterConfig.Parse"/> (JsonUtility) silently ignores the extra
+		/// key, so this is a second, independent read of the same text, not a change to what vanilla
+		/// itself parses.
+		/// </remarks>
+		private static void RegisterRecruitConfigs(string arrayText)
+		{
+			foreach (string entryText in ContentRules.ExtractJsonObjects(arrayText))
+			{
+				string heroId = ContentRules.ReadRosterId(entryText);
+				if (string.IsNullOrEmpty(heroId))
+				{
+					continue;
+				}
+
+				string recruitBlock = ExtractRecruitBlock(entryText);
+				if (recruitBlock == null)
+				{
+					continue;
+				}
+
+				Debug.Log("HeroRosterManagerPatches: found \"recruit\" block on '" + heroId + "': " + recruitBlock);
+				RecruitPoolRegistry.Register(heroId, RecruitConfig.Parse(recruitBlock));
+			}
+		}
+
+		/// <summary>Inner text of a roster entry's <c>"recruit": { ... }</c> block, or null when absent.</summary>
+		private static string ExtractRecruitBlock(string entryText)
+		{
+			const string marker = "\"recruit\"";
+			int keyIndex = entryText.IndexOf(marker, System.StringComparison.Ordinal);
+			if (keyIndex < 0)
+			{
+				return null;
+			}
+
+			int open = entryText.IndexOf('{', keyIndex);
+			if (open < 0)
+			{
+				return null;
+			}
+
+			int depth = 0;
+			bool inString = false;
+			bool escape = false;
+			for (int i = open; i < entryText.Length; i++)
+			{
+				char c = entryText[i];
+				if (inString)
+				{
+					if (escape)
+					{
+						escape = false;
+					}
+					else if (c == '\\')
+					{
+						escape = true;
+					}
+					else if (c == '"')
+					{
+						inString = false;
+					}
+
+					continue;
+				}
+
+				if (c == '"')
+				{
+					inString = true;
+				}
+				else if (c == '{')
+				{
+					depth++;
+				}
+				else if (c == '}')
+				{
+					depth--;
+					if (depth == 0)
+					{
+						return entryText.Substring(open + 1, i - open - 1);
+					}
+				}
+			}
+
+			return null;
 		}
 
 		/// <summary>Registers the Mods/*/HeroRoster file-convention scan as a BuildingHeroRoster contributor.</summary>

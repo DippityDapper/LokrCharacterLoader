@@ -26,11 +26,16 @@ namespace LokrCharacterLoader
 			Ironhide.Legends.Model.Game.Units.UnityDefinitionsParserPatches.RegisterDefaults();
 			Ironhide.Legends.Model.Game.Units.Abilities.AbilitiesDefinitionsPatches.RegisterDefaults();
 			LocalizationManagerPatches.RegisterDefaults();
+			LanguageRegistryPatches.RegisterDefaults();
+			LanguageFileLoader.RegisterDefaults();
 			IronhideScriptLoaderPatches.RegisterDefaults();
 			InvisibilityPatches.RegisterDefaults();
 			CustomRigLoader.RegisterDefaults();
 			CharacterLabContentLoader.RegisterDefaults();
 			AbilityLabContentLoader.RegisterDefaults();
+			EncounterLabContentLoader.RegisterDefaults();
+			AdventureLabContentLoader.RegisterDefaults();
+			AtlasLabContentLoader.RegisterDefaults();
 			CustomFxLoader.RegisterDefaults();
 		}
 	}
